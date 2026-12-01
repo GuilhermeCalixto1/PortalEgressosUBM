@@ -1,7 +1,8 @@
-﻿import express from "express";
+import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import authRoutes from "./routes/auth";
+import modulosRoutes from "./routes/modulos";
 import { sql } from "./db";
 
 const app = express();
@@ -18,6 +19,7 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use(authRoutes);
+app.use(modulosRoutes);
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
