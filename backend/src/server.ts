@@ -3,7 +3,7 @@ import cors from "cors";
 import "dotenv/config";
 import authRoutes from "./routes/auth";
 import cursosRoutes from "./routes/cursos";
-import estagiosRoutes from "./routes/estagios";
+import estagiosRoutes from "./routes/estagio";
 import { sql } from "./db";
 
 const app = express();
