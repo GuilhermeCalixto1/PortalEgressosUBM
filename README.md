@@ -62,7 +62,7 @@ Inicie o servidor de desenvolvimento:
 pnpm run dev
 
 
-Abra o navegador e acesse a URL fornecida no terminal (geralmente http://localhost:5173).
+Abra o navegador e acesse a URL fornecida no terminal (geralmente http://localhost:8843).
 
 📦 Scripts Disponíveis
 
