@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
 import ForumPage from "./pages/ForumPage";
@@ -7,17 +8,20 @@ import CursosPage from "./pages/CursosPage";
 
 export type Page = "login" | "home" | "forum" | "estagios" | "cursos";
 
-export default function App() {
-  const [page, setPage] = useState<Page>("login");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+function AppContent() {
+  const [page, setPage] = useState<Page>("home");
+  const { isAuthenticated, loading } = useAuth();
 
-  const handleLogin = () => {
-    setIsLoggedIn(true);
-    setPage("home");
-  };
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#f0f4f9" }}>
+        <p className="text-sm font-semibold text-[#1b3680]">Carregando Portal de Egressos UBM...</p>
+      </div>
+    );
+  }
 
-  if (!isLoggedIn) {
-    return <LoginPage onLogin={handleLogin} />;
+  if (!isAuthenticated) {
+    return <LoginPage onLogin={() => setPage("home")} />;
   }
 
   return (
@@ -27,5 +31,13 @@ export default function App() {
       {page === "estagios" && <EstagiosPage onNavigate={setPage} />}
       {page === "cursos" && <CursosPage onNavigate={setPage} />}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }

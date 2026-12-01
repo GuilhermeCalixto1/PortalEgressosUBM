@@ -1,74 +1,111 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import NavBar from "../components/NavBar";
 import type { Page } from "../App";
+import { useAuth } from "../contexts/AuthContext";
 
-const COURSES = [
-  {
-    name: "HTML5 & CSS3",
-    icon: "🌐",
-    level: "Básico",
-    duration: "40h",
-    students: 312,
-    color: "#e34c26",
-    bg: "#fff4f0",
-  },
-  {
-    name: "Python",
-    icon: "🐍",
-    level: "Intermediário",
-    duration: "60h",
-    students: 248,
-    color: "#3572a5",
-    bg: "#f0f6ff",
-  },
-  {
-    name: "C++",
-    icon: "⚙️",
-    level: "Avançado",
-    duration: "80h",
-    students: 142,
-    color: "#004482",
-    bg: "#f0f4ff",
-  },
-  {
-    name: "JavaScript",
-    icon: "⚡",
-    level: "Intermediário",
-    duration: "60h",
-    students: 396,
-    color: "#f7df1e",
-    bg: "#fefce8",
-  },
-  {
-    name: "Java",
-    icon: "☕",
-    level: "Intermediário",
-    duration: "70h",
-    students: 203,
-    color: "#b07219",
-    bg: "#fffbeb",
-  },
-  {
-    name: "VS Code & Git",
-    icon: "🛠️",
-    level: "Básico",
-    duration: "20h",
-    students: 475,
-    color: "#007acc",
-    bg: "#f0f9ff",
-  },
-];
-
-const LEVEL_COLORS: Record<string, string> = {
-  Básico: "#4a9e3a",
-  Intermediário: "#2563eb",
-  Avançado: "#dc2626",
-};
+interface Curso {
+  id: string;
+  titulo: string;
+  descricao: string;
+  modalidade: string | null;
+  carga_horaria: number | null;
+  total_inscritos: number;
+  inscrito: boolean;
+}
 
 export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => void }) {
-  const [selected, setSelected] = useState<string | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
-  const [shareUrl, setShareUrl] = useState("");
+  const { authFetch } = useAuth();
+  const [cursos, setCursos] = useState<Curso[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filtroModalidade, setFiltroModalidade] = useState("Todos");
+  const [busca, setBusca] = useState("");
+  const [inscrevendoId, setInscrevendoId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ tipo: "ok" | "erro"; msg: string } | null>(null);
+
+  // Estado do formulário lateral para cadastrar/compartilhar curso real
+  const [novoCurso, setNovoCurso] = useState({
+    titulo: "",
+    modalidade: "Presencial",
+    carga_horaria: "",
+    descricao: "",
+  });
+  const [salvandoCurso, setSalvandoCurso] = useState(false);
+
+  useEffect(() => {
+    carregarCursos();
+  }, []);
+
+  async function carregarCursos() {
+    setLoading(true);
+    try {
+      const res = await authFetch("/cursos");
+      const data = await res.json();
+      if (res.ok) {
+        setCursos(data.cursos || []);
+      }
+    } catch {
+      setFeedback({ tipo: "erro", msg: "Erro ao conectar com o servidor." });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleInscrever(cursoId: string) {
+    setInscrevendoId(cursoId);
+    setFeedback(null);
+    try {
+      const res = await authFetch(`/cursos/${cursoId}/inscrever`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Erro ao realizar inscrição.");
+
+      setCursos(prev =>
+        prev.map(c =>
+          c.id === cursoId
+            ? { ...c, inscrito: true, total_inscritos: c.total_inscritos + 1 }
+            : c
+        )
+      );
+      setFeedback({ tipo: "ok", msg: "Inscrição no curso realizada com sucesso!" });
+    } catch (err: any) {
+      setFeedback({ tipo: "erro", msg: err.message });
+    } finally {
+      setInscrevendoId(null);
+    }
+  }
+
+  async function handleCriarCurso(e: React.FormEvent) {
+    e.preventDefault();
+    if (!novoCurso.titulo.trim() || !novoCurso.descricao.trim()) return;
+    setSalvandoCurso(true);
+    setFeedback(null);
+
+    try {
+      const res = await authFetch("/cursos", {
+        method: "POST",
+        body: JSON.stringify(novoCurso),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Erro ao cadastrar curso.");
+
+      setCursos(prev => [data.curso, ...prev]);
+      setNovoCurso({ titulo: "", modalidade: "Presencial", carga_horaria: "", descricao: "" });
+      setFeedback({ tipo: "ok", msg: "Curso publicado no Portal UBM!" });
+    } catch (err: any) {
+      setFeedback({ tipo: "erro", msg: err.message });
+    } finally {
+      setSalvandoCurso(false);
+    }
+  }
+
+  const filtrados = cursos.filter(c => {
+    const matchMod =
+      filtroModalidade === "Todos" ||
+      (c.modalidade || "").toLowerCase() === filtroModalidade.toLowerCase();
+    const matchBusca =
+      c.titulo.toLowerCase().includes(busca.toLowerCase()) ||
+      c.descricao.toLowerCase().includes(busca.toLowerCase());
+    return matchMod && matchBusca;
+  });
 
   return (
     <div className="min-h-screen" style={{ background: "#f0f4f9" }}>
@@ -78,179 +115,195 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Left - course grid */}
           <div className="flex-1">
-            <div className="mb-6">
-              <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                Cursos Disponíveis
-              </h1>
-              <p className="text-gray-500 text-sm mt-1">
-                Recursos de aprendizagem compartilhados pelos egressos
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  Cursos e Capacitações · UBM
+                </h1>
+                <p className="text-gray-500 text-sm mt-1">
+                  Cursos e recursos compartilhados para a comunidade acadêmica do UBM
+                </p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {COURSES.map(course => (
-                <button
-                  key={course.name}
-                  onClick={() => setSelected(selected === course.name ? null : course.name)}
-                  className="group p-5 rounded-2xl border text-left transition-all hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
-                  style={{
-                    background: course.bg,
-                    borderColor: selected === course.name ? course.color : "transparent",
-                    boxShadow: selected === course.name
-                      ? `0 0 0 2px ${course.color}40, 0 8px 24px ${course.color}20`
-                      : "0 1px 4px rgba(0,0,0,0.06)",
-                  }}
-                >
-                  <div className="text-4xl mb-3 transition-transform group-hover:scale-110">
-                    {course.icon}
-                  </div>
-                  <div className="font-bold text-gray-900 text-sm mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {course.name}
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span
-                      className="text-xs px-2 py-0.5 rounded-full font-medium"
-                      style={{
-                        color: LEVEL_COLORS[course.level],
-                        background: `${LEVEL_COLORS[course.level]}15`,
-                      }}
-                    >
-                      {course.level}
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-center gap-3 text-xs text-gray-500">
-                    <span>⏱ {course.duration}</span>
-                    <span>👥 {course.students}</span>
-                  </div>
+            {/* Filtros */}
+            <div className="flex flex-col sm:flex-row gap-3 mb-6">
+              <input
+                type="text"
+                placeholder="Buscar curso por título ou tema..."
+                value={busca}
+                onChange={e => setBusca(e.target.value)}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm outline-none focus:border-blue-500"
+              />
+              <div className="flex bg-white rounded-xl p-1 border border-gray-200 gap-1">
+                {["Todos", "Presencial", "EAD", "Hibrido"].map(mod => (
+                  <button
+                    key={mod}
+                    onClick={() => setFiltroModalidade(mod)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      filtroModalidade === mod
+                        ? "bg-[#1b3680] text-white"
+                        : "text-gray-500 hover:text-gray-800"
+                    }`}
+                  >
+                    {mod}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                  {selected === course.name && (
-                    <div
-                      className="mt-3 flex items-center gap-1.5 text-xs font-semibold"
-                      style={{ color: course.color }}
-                    >
-                      <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                        <path strokeLinecap="round" d="M4.5 12.75l6 6 9-13.5" />
-                      </svg>
-                      Selecionado
+            {feedback && (
+              <div
+                className={`mb-5 p-3.5 rounded-xl text-sm border ${
+                  feedback.tipo === "ok"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                    : "bg-red-50 border-red-200 text-red-700"
+                }`}
+              >
+                {feedback.msg}
+              </div>
+            )}
+
+            {loading ? (
+              <div className="bg-white rounded-2xl p-12 text-center text-gray-500 text-sm">
+                Carregando cursos disponíveis...
+              </div>
+            ) : filtrados.length === 0 ? (
+              <div className="bg-white rounded-2xl p-12 text-center text-gray-500 text-sm border border-gray-100">
+                Nenhum curso encontrado. Utilize o painel ao lado para cadastrar o primeiro curso!
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {filtrados.map(course => (
+                  <div
+                    key={course.id}
+                    className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-blue-50 text-[#1b3680]">
+                          {course.modalidade || "Presencial"}
+                        </span>
+                        {course.carga_horaria && (
+                          <span className="text-xs text-gray-400">⏱ {course.carga_horaria}h</span>
+                        )}
+                      </div>
+
+                      <h3 className="font-bold text-gray-900 text-base mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        {course.titulo}
+                      </h3>
+                      <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                        {course.descricao}
+                      </p>
                     </div>
-                  )}
-                </button>
-              ))}
-            </div>
+
+                    <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+                      <span className="text-xs text-gray-500">
+                        👥 {course.total_inscritos} inscrito(s)
+                      </span>
+                      <button
+                        onClick={() => handleInscrever(course.id)}
+                        disabled={course.inscrito || inscrevendoId === course.id}
+                        className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
+                          course.inscrito
+                            ? "bg-emerald-100 text-emerald-800 cursor-default"
+                            : "bg-[#1b3680] hover:bg-[#2563eb] text-white disabled:opacity-50"
+                        }`}
+                      >
+                        {course.inscrito
+                          ? "Inscrito ✓"
+                          : inscrevendoId === course.id
+                          ? "Inscrevendo..."
+                          : "Inscrever-se"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Right - Share panel */}
+          {/* Right - Cadastrar novo curso */}
           <div className="lg:w-80">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-32">
               <div
                 className="px-6 py-4"
                 style={{ background: "linear-gradient(135deg, #1b3680 0%, #2150a8 100%)" }}
               >
-                <div className="flex items-center gap-2">
-                  <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={2}>
-                    <path strokeLinecap="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
-                  </svg>
-                  <h3 className="text-white font-semibold text-sm">Compartilhar Curso</h3>
-                </div>
+                <h3 className="text-white font-semibold text-sm">Cadastrar Curso UBM</h3>
                 <p className="text-blue-200 text-xs mt-1">
-                  Disponibilize materiais para seus colegas
+                  Disponibilize capacitações para egressos e alunos
                 </p>
               </div>
 
-              <div className="p-6 space-y-4">
-                {selected ? (
-                  <div
-                    className="flex items-center gap-2 p-3 rounded-xl"
-                    style={{ background: "#f0f4ff", border: "1px solid #dbeafe" }}
-                  >
-                    <span className="text-xl">{COURSES.find(c => c.name === selected)?.icon}</span>
-                    <span className="text-sm font-semibold text-blue-800">{selected}</span>
-                  </div>
-                ) : (
-                  <p className="text-xs text-gray-400 text-center py-2">
-                    Selecione um curso à esquerda
-                  </p>
-                )}
-
+              <form onSubmit={handleCriarCurso} className="p-6 space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-                    Link do Material
+                    Título do Curso
                   </label>
-                  <div className="flex gap-2">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ex: Desenvolvimento Full-Stack"
+                    value={novoCurso.titulo}
+                    onChange={e => setNovoCurso({ ...novoCurso, titulo: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-400"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                      Modalidade
+                    </label>
+                    <select
+                      value={novoCurso.modalidade}
+                      onChange={e => setNovoCurso({ ...novoCurso, modalidade: e.target.value })}
+                      className="w-full px-2.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white outline-none"
+                    >
+                      <option value="Presencial">Presencial</option>
+                      <option value="EAD">EAD</option>
+                      <option value="Hibrido">Híbrido</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                      Carga (h)
+                    </label>
                     <input
-                      type="url"
-                      placeholder="https://..."
-                      value={shareUrl}
-                      onChange={e => setShareUrl(e.target.value)}
-                      className="flex-1 px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-400 transition-colors"
+                      type="number"
+                      placeholder="40"
+                      value={novoCurso.carga_horaria}
+                      onChange={e => setNovoCurso({ ...novoCurso, carga_horaria: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-                    Descrição (opcional)
+                    Descrição
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Breve descrição do material..."
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-400 transition-colors resize-none"
+                    required
+                    placeholder="Conteúdo programático e detalhes..."
+                    value={novoCurso.descricao}
+                    onChange={e => setNovoCurso({ ...novoCurso, descricao: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-400 resize-none"
                   />
                 </div>
 
                 <button
-                  onClick={() => {
-                    if (selected && shareUrl) {
-                      setShareOpen(true);
-                      setTimeout(() => setShareOpen(false), 2500);
-                    }
-                  }}
-                  className="w-full py-3 rounded-xl font-semibold text-white text-sm transition-all hover:opacity-90 flex items-center justify-center gap-2"
-                  style={{
-                    background: shareOpen
-                      ? "linear-gradient(135deg, #4a9e3a, #6abf4b)"
-                      : "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)",
-                  }}
+                  type="submit"
+                  disabled={salvandoCurso}
+                  className="w-full py-3 rounded-xl font-semibold text-white text-sm transition-all hover:opacity-90 disabled:opacity-50"
+                  style={{ background: "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)" }}
                 >
-                  {shareOpen ? (
-                    <>
-                      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                        <path strokeLinecap="round" d="M4.5 12.75l6 6 9-13.5" />
-                      </svg>
-                      Compartilhado!
-                    </>
-                  ) : (
-                    <>
-                      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-                      </svg>
-                      Compartilhar
-                    </>
-                  )}
+                  {salvandoCurso ? "Publicando..." : "Publicar Curso"}
                 </button>
-              </div>
-
-              {/* Stats */}
-              <div className="border-t border-gray-50 px-6 py-4">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                  Estatísticas
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { label: "Cursos", value: COURSES.length },
-                    { label: "Materiais", value: 34 },
-                    { label: "Alunos", value: "1.8k" },
-                    { label: "Avaliação", value: "4.7★" },
-                  ].map(stat => (
-                    <div key={stat.label} className="bg-gray-50 rounded-xl p-3 text-center">
-                      <div className="font-bold text-gray-800 text-lg" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        {stat.value}
-                      </div>
-                      <div className="text-xs text-gray-400">{stat.label}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              </form>
             </div>
           </div>
         </div>

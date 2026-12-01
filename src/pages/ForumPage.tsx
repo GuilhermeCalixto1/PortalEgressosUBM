@@ -17,8 +17,8 @@ const POSTS = [
     avatar: "AL",
     color: "#7c3aed",
     time: "há 2 horas",
-    subject: "Mercado de trabalho em TI no Rio de Janeiro",
-    content: "Gostaria de saber como estão as oportunidades de emprego na área de TI no Rio. Após me formar em 2023, tive dificuldades iniciais mas acabei encontrando uma boa posição.",
+    subject: "Mercado de trabalho em TI em Barra Mansa e região",
+    content: "Gostaria de saber como estão as oportunidades de emprego na área de TI em Barra Mansa e região. Após me formar em 2023, tive dificuldades iniciais mas acabei encontrando uma boa posição.",
     replies: 8,
     likes: 14,
   },
@@ -72,7 +72,7 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
             </h1>
           </div>
           <p className="text-gray-500 text-sm ml-13">
-            Compartilhe experiências e interaja com outros egressos da FAETERJ
+            Compartilhe experiências e interaja com outros egressos da UBM
           </p>
         </div>
 
