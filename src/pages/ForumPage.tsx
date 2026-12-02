@@ -1,54 +1,195 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import NavBar from "../components/NavBar";
 import type { Page } from "../App";
 
-const PARTICIPANTS = [
-  { name: "Ana Lima", course: "Sistemas de Informação", avatar: "AL", color: "#7c3aed" },
-  { name: "Bruno Costa", course: "Redes de Computadores", avatar: "BC", color: "#2563eb" },
-  { name: "Carla Melo", course: "Análise e Desenvolvimento", avatar: "CM", color: "#4a9e3a" },
-  { name: "Daniel Faria", course: "Gestão de TI", avatar: "DF", color: "#b45309" },
-  { name: "Eduardo Reis", course: "Sistemas de Informação", avatar: "ER", color: "#dc2626" },
-  { name: "Fernanda Dutra", course: "Redes de Computadores", avatar: "FD", color: "#0891b2" },
-];
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
-const POSTS = [
-  {
-    author: "Ana Lima",
-    avatar: "AL",
-    color: "#7c3aed",
-    time: "há 2 horas",
-    subject: "Mercado de trabalho em TI em Barra Mansa e região",
-    content: "Gostaria de saber como estão as oportunidades de emprego na área de TI em Barra Mansa e região. Após me formar em 2023, tive dificuldades iniciais mas acabei encontrando uma boa posição.",
-    replies: 8,
-    likes: 14,
-  },
-  {
-    author: "Bruno Costa",
-    avatar: "BC",
-    color: "#2563eb",
-    time: "há 5 horas",
-    subject: "Dicas para entrevistas técnicas",
-    content: "Compartilhando minha experiência com processos seletivos para desenvolvedor. O que mais cai nas entrevistas e como me preparei.",
-    replies: 5,
-    likes: 22,
-  },
-];
+interface RespostaForum {
+  id: string;
+  conteudo: string;
+  criado_em: string;
+  autor_nome: string;
+  autor_perfil?: string;
+}
+
+interface TopicoForum {
+  id: string;
+  titulo: string;
+  conteudo: string;
+  criado_em: string;
+  autor_nome: string;
+  autor_curso?: string;
+  autor_perfil?: string;
+  total_respostas?: number;
+  respostas?: RespostaForum[];
+}
+
+const CORES_AVATAR = ["#7c3aed", "#2563eb", "#4a9e3a", "#b45309", "#dc2626", "#0891b2"];
+
+function getCorAvatar(nome: string) {
+  let soma = 0;
+  for (let i = 0; i < nome.length; i++) soma += nome.charCodeAt(i);
+  return CORES_AVATAR[soma % CORES_AVATAR.length];
+}
+
+function getIniciais(nome: string) {
+  return nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(p => p[0].toUpperCase())
+    .join("") || "EG";
+}
+
+function formatarDataRelativa(isoDate?: string) {
+  if (!isoDate) return "agora mesmo";
+  const diffMin = Math.floor((Date.now() - new Date(isoDate).getTime()) / 60000);
+  if (diffMin < 1) return "agora mesmo";
+  if (diffMin < 60) return `há ${diffMin} min`;
+  const diffH = Math.floor(diffMin / 60);
+  if (diffH < 24) return `há ${diffH}h`;
+  return new Date(isoDate).toLocaleDateString("pt-BR");
+}
 
 export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => void }) {
+  const [topicos, setTopicos] = useState<TopicoForum[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Controle de respostas por tópico
+  const [topicoAbertoId, setTopicoAbertoId] = useState<string | null>(null);
+  const [respostasPorTopico, setRespostasPorTopico] = useState<Record<string, RespostaForum[]>>({});
+  const [textoResposta, setTextoResposta] = useState<Record<string, string>>({});
+  const [enviandoRespostaId, setEnviandoRespostaId] = useState<string | null>(null);
+
+  const getToken = () => localStorage.getItem("token") || "";
+
+  const carregarTopicos = async () => {
+    try {
+      setCarregando(true);
+      setErro(null);
+      const res = await fetch(`${API_URL}/forum/topicos`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      if (!res.ok) throw new Error("Não foi possível carregar as publicações do fórum.");
+      const data = await res.json();
+      setTopicos(Array.isArray(data) ? data : data.topicos || []);
+    } catch (e: unknown) {
+      setErro(e instanceof Error ? e.message : "Erro ao conectar com o servidor.");
+    } finally {
+      setCarregando(false);
+    }
+  };
+
+  useEffect(() => {
+    carregarTopicos();
+  }, []);
+
+  const participantes = useMemo(() => {
+    const mapa = new Map<string, { name: string; course: string; avatar: string; color: string }>();
+    topicos.forEach(t => {
+      const nome = t.autor_nome || "Usuário FAETERJ";
+      if (!mapa.has(nome)) {
+        mapa.set(nome, {
+          name: nome,
+          course: t.autor_curso || t.autor_perfil || "Comunidade FAETERJ",
+          avatar: getIniciais(nome),
+          color: getCorAvatar(nome),
+        });
+      }
+    });
+    return Array.from(mapa.values());
+  }, [topicos]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!subject.trim() || !message.trim()) return;
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
+    if (!subject.trim() || !message.trim() || enviando) return;
+
+    try {
+      setEnviando(true);
+      setErro(null);
+      const res = await fetch(`${API_URL}/forum/topicos`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({
+          titulo: subject.trim(),
+          conteudo: message.trim(),
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Erro ao publicar tópico.");
+      }
+
+      setSubmitted(true);
       setSubject("");
       setMessage("");
-    }, 2500);
+      await carregarTopicos();
+      setTimeout(() => setSubmitted(false), 2500);
+    } catch (e: unknown) {
+      setErro(e instanceof Error ? e.message : "Erro ao publicar.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const toggleRespostas = async (topicoId: string) => {
+    if (topicoAbertoId === topicoId) {
+      setTopicoAbertoId(null);
+      return;
+    }
+    setTopicoAbertoId(topicoId);
+
+    try {
+      const res = await fetch(`${API_URL}/forum/topicos/${topicoId}`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const lista = data.respostas || data.topico?.respostas || [];
+        setRespostasPorTopico(prev => ({ ...prev, [topicoId]: lista }));
+      }
+    } catch {
+      // Mantém lista atual caso falhe
+    }
+  };
+
+  const handleEnviarResposta = async (topicoId: string) => {
+    const conteudo = (textoResposta[topicoId] || "").trim();
+    if (!conteudo || enviandoRespostaId) return;
+
+    try {
+      setEnviandoRespostaId(topicoId);
+      const res = await fetch(`${API_URL}/forum/topicos/${topicoId}/respostas`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ conteudo }),
+      });
+
+      if (!res.ok) throw new Error("Erro ao enviar resposta.");
+
+      setTextoResposta(prev => ({ ...prev, [topicoId]: "" }));
+      await toggleRespostas(topicoId);
+      setTopicoAbertoId(topicoId);
+      await carregarTopicos();
+    } catch (e: unknown) {
+      setErro(e instanceof Error ? e.message : "Erro ao responder tópico.");
+    } finally {
+      setEnviandoRespostaId(null);
+    }
   };
 
   return (
@@ -68,18 +209,24 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
               </svg>
             </div>
             <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-              Faça seu comentário
+              Fórum da Comunidade
             </h1>
           </div>
           <p className="text-gray-500 text-sm ml-13">
-            Compartilhe experiências e interaja com outros egressos da UBM
+            Compartilhe experiências e interaja com egressos, alunos e professores da FAETERJ
           </p>
         </div>
 
+        {erro && (
+          <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+            {erro}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left column */}
+          {/* Coluna principal */}
           <div className="lg:col-span-2 space-y-6">
-            {/* New post form */}
+            {/* Nova publicação */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
               <div
                 className="px-6 py-4 flex items-center gap-2"
@@ -103,6 +250,7 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                     onChange={e => setSubject(e.target.value)}
                     onFocus={() => setFocusedField("subject")}
                     onBlur={() => setFocusedField(null)}
+                    maxLength={200}
                     className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                     style={{
                       borderColor: focusedField === "subject" ? "#2563eb" : "#e5e7eb",
@@ -121,6 +269,7 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                     onChange={e => setMessage(e.target.value)}
                     onFocus={() => setFocusedField("message")}
                     onBlur={() => setFocusedField(null)}
+                    maxLength={500}
                     rows={4}
                     className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all resize-none"
                     style={{
@@ -136,108 +285,146 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                   </span>
                   <button
                     type="submit"
-                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-[0.98]"
+                    disabled={enviando}
+                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
                     style={{
                       background: submitted
                         ? "linear-gradient(135deg, #4a9e3a, #6abf4b)"
                         : "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)",
                     }}
                   >
-                    {submitted ? (
-                      <>
-                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                          <path strokeLinecap="round" d="M4.5 12.75l6 6 9-13.5" />
-                        </svg>
-                        Publicado!
-                      </>
-                    ) : (
-                      <>
-                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                        </svg>
-                        Publicar
-                      </>
-                    )}
+                    {submitted ? "Publicado!" : enviando ? "Publicando..." : "Publicar"}
                   </button>
                 </div>
               </form>
             </div>
 
-            {/* Posts feed */}
+            {/* Lista de tópicos */}
             <div className="space-y-4">
               <h3 className="font-semibold text-gray-700 text-sm uppercase tracking-wider">
                 Publicações Recentes
               </h3>
-              {POSTS.map(post => (
-                <div key={post.subject} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
-                  <div className="flex items-start gap-3 mb-3">
-                    <div
-                      className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
-                      style={{ background: post.color }}
-                    >
-                      {post.avatar}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-gray-800 text-sm">{post.author}</span>
-                        <span className="text-xs text-gray-400">{post.time}</span>
-                      </div>
-                      <div className="font-semibold text-gray-900 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        {post.subject}
-                      </div>
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-600 leading-relaxed mb-4">{post.content}</p>
-                  <div className="flex items-center gap-4 text-xs text-gray-400">
-                    <button className="flex items-center gap-1.5 hover:text-blue-600 transition-colors">
-                      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-                      </svg>
-                      {post.replies} respostas
-                    </button>
-                    <button className="flex items-center gap-1.5 hover:text-red-500 transition-colors">
-                      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                      </svg>
-                      {post.likes}
-                    </button>
-                  </div>
+
+              {carregando ? (
+                <div className="bg-white rounded-2xl p-6 text-sm text-gray-500 border border-gray-100">
+                  Carregando discussões do fórum...
                 </div>
-              ))}
+              ) : topicos.length === 0 ? (
+                <div className="bg-white rounded-2xl p-6 text-sm text-gray-500 border border-gray-100">
+                  Nenhuma publicação encontrada ainda. Seja o primeiro a iniciar uma discussão!
+                </div>
+              ) : (
+                topicos.map(post => {
+                  const autor = post.autor_nome || "Usuário FAETERJ";
+                  const aberto = topicoAbertoId === post.id;
+                  const respostas = respostasPorTopico[post.id] || post.respostas || [];
+
+                  return (
+                    <div key={post.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
+                      <div className="flex items-start gap-3 mb-3">
+                        <div
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
+                          style={{ background: getCorAvatar(autor) }}
+                        >
+                          {getIniciais(autor)}
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-gray-800 text-sm">{autor}</span>
+                            <span className="text-xs text-gray-400">{formatarDataRelativa(post.criado_em)}</span>
+                          </div>
+                          <div className="font-semibold text-gray-900 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                            {post.titulo}
+                          </div>
+                        </div>
+                      </div>
+
+                      <p className="text-sm text-gray-600 leading-relaxed mb-4">{post.conteudo}</p>
+
+                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                        <button
+                          type="button"
+                          onClick={() => toggleRespostas(post.id)}
+                          className="flex items-center gap-1.5 font-medium text-blue-700 hover:text-blue-900 transition-colors"
+                        >
+                          {aberto ? "Ocultar respostas" : `Ver / responder (${post.total_respostas ?? respostas.length})`}
+                        </button>
+                      </div>
+
+                      {aberto && (
+                        <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
+                          {respostas.length === 0 ? (
+                            <p className="text-xs text-gray-400">Ainda não há respostas neste tópico.</p>
+                          ) : (
+                            respostas.map(resp => (
+                              <div key={resp.id} className="bg-gray-50 rounded-xl p-3 text-sm">
+                                <div className="flex items-center justify-between mb-1">
+                                  <span className="font-semibold text-gray-800 text-xs">{resp.autor_nome}</span>
+                                  <span className="text-[11px] text-gray-400">{formatarDataRelativa(resp.criado_em)}</span>
+                                </div>
+                                <p className="text-gray-600 text-xs leading-relaxed">{resp.conteudo}</p>
+                              </div>
+                            ))
+                          )}
+
+                          <div className="flex gap-2 pt-1">
+                            <input
+                              type="text"
+                              placeholder="Escreva uma resposta..."
+                              value={textoResposta[post.id] || ""}
+                              onChange={e => setTextoResposta(prev => ({ ...prev, [post.id]: e.target.value }))}
+                              className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs outline-none focus:border-blue-500"
+                            />
+                            <button
+                              type="button"
+                              disabled={enviandoRespostaId === post.id}
+                              onClick={() => handleEnviarResposta(post.id)}
+                              className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#1b3680] hover:opacity-90 disabled:opacity-60"
+                            >
+                              {enviandoRespostaId === post.id ? "..." : "Responder"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
 
-          {/* Right column - Participants */}
+          {/* Coluna direita - Participantes */}
           <div>
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-32">
               <div
                 className="px-5 py-4 flex items-center gap-2"
                 style={{ background: "linear-gradient(135deg, #1b3680 0%, #2150a8 100%)" }}
               >
-                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={2}>
-                  <path strokeLinecap="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
-                </svg>
                 <span className="text-white font-semibold text-sm">Participantes</span>
                 <span className="ml-auto bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">
-                  {PARTICIPANTS.length}
+                  {participantes.length}
                 </span>
               </div>
               <div className="divide-y divide-gray-50">
-                {PARTICIPANTS.map(p => (
-                  <div key={p.name} className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 transition-colors cursor-pointer">
-                    <div
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                      style={{ background: p.color }}
-                    >
-                      {p.avatar}
+                {participantes.length === 0 ? (
+                  <div className="px-5 py-4 text-xs text-gray-400">Nenhum participante ativo ainda.</div>
+                ) : (
+                  participantes.map(p => (
+                    <div key={p.name} className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 transition-colors">
+                      <div
+                        className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+                        style={{ background: p.color }}
+                      >
+                        {p.avatar}
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium text-gray-800">{p.name}</div>
+                        <div className="text-xs text-gray-400">{p.course}</div>
+                      </div>
+                      <div className="ml-auto w-2 h-2 rounded-full bg-green-400" />
                     </div>
-                    <div>
-                      <div className="text-sm font-medium text-gray-800">{p.name}</div>
-                      <div className="text-xs text-gray-400">{p.course}</div>
-                    </div>
-                    <div className="ml-auto w-2 h-2 rounded-full bg-green-400" />
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>

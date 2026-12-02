@@ -15,7 +15,7 @@ function AppContent() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: "#f0f4f9" }}>
-        <p className="text-sm font-semibold text-[#1b3680]">Carregando Portal de Egressos UBM...</p>
+        <p className="text-sm font-semibold text-[#1b3680]">Carregando Portal de Egressos FAETERJ...</p>
       </div>
     );
   }

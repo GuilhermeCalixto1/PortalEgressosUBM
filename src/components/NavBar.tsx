@@ -32,15 +32,15 @@ export default function NavBar({ active, onNavigate }: NavBarProps) {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar no portal UBM..."
+              placeholder="Buscar no portal FAETERJ..."
               className="pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl w-56 outline-none focus:border-blue-400 focus:bg-white transition-all"
             />
           </div>
         </div>
 
-        {/* Logo UBM */}
+        {/* Logo FAETERJ */}
         <button onClick={() => onNavigate("home")} className="flex flex-col items-center group">
-          <UbmLogo />
+          <FaeterjLogo />
         </button>
 
         {/* Profile & Logout */}
@@ -95,7 +95,7 @@ export default function NavBar({ active, onNavigate }: NavBarProps) {
   );
 }
 
-export function UbmLogo() {
+export function FaeterjLogo() {
   return (
     <div className="flex items-center gap-2.5">
       <svg width="42" height="42" viewBox="0 0 80 80" fill="none">
@@ -105,11 +105,11 @@ export function UbmLogo() {
       </svg>
       <div className="text-left">
         <div className="text-lg leading-none tracking-tight" style={{ fontFamily: "Outfit, sans-serif", fontWeight: 800 }}>
-          <span style={{ color: "#1b3680" }}>UBM</span>{" "}
+          <span style={{ color: "#1b3680" }}>FAETERJ</span>{" "}
           <span style={{ color: "#f59e0b", fontSize: "0.75rem" }}>EGRESSOS</span>
         </div>
         <div className="text-[10px] text-gray-500 leading-none mt-1 tracking-wide">
-          Centro Universitário de Barra Mansa
+          Faculdade de Educação Tecnológica do Estado do Rio de Janeiro
         </div>
       </div>
     </div>
