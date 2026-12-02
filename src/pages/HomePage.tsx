@@ -1,18 +1,46 @@
+import { useEffect } from "react";
 import NavBar from "../components/NavBar";
 import type { Page } from "../App";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void }) {
+  const { user, refreshProfile } = useAuth();
+
+  useEffect(() => {
+    refreshProfile();
+  }, []);
+
   return (
     <div className="min-h-screen" style={{ background: "#f0f4f9" }}>
       <NavBar active="home" onNavigate={onNavigate} />
 
       <main className="max-w-6xl mx-auto px-6 py-10">
+        {/* Card de Boas-vindas com Dados Reais do Egresso */}
+        <div className="bg-white rounded-2xl p-6 mb-8 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 mb-2">
+              Comunidade UBM · {user?.perfil?.toUpperCase() || "EGRESSO"}
+            </span>
+            <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+              Olá, {user?.nome || "Egresso(a)"}!
+            </h1>
+            <p className="text-sm text-gray-500 mt-1">
+              {user?.nome_curso
+                ? `Curso: ${user.nome_curso}${user.ano_formatura ? ` · Turma de ${user.ano_formatura}` : ""}`
+                : "Centro Universitário de Barra Mansa — Portal de Egressos"}
+            </p>
+          </div>
+          <div className="text-xs text-gray-400">
+            E-mail cadastrado: <span className="font-medium text-gray-700">{user?.email}</span>
+          </div>
+        </div>
+
         {/* Hero banner */}
         <div
           className="rounded-2xl overflow-hidden mb-8 flex flex-col lg:flex-row shadow-xl"
-          style={{ minHeight: 320 }}
+          style={{ minHeight: 300 }}
         >
-          {/* Left - MEC branding */}
+          {/* Left - UBM & MEC branding */}
           <div
             className="flex-1 flex flex-col justify-between p-10 relative overflow-hidden"
             style={{ background: "linear-gradient(135deg, #1b3680 0%, #1565c0 100%)" }}
@@ -26,26 +54,26 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-4 tracking-wider uppercase"
                 style={{ background: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.9)" }}
               >
-                Ministério da Educação
+                Avaliação Institucional · MEC
               </div>
               <div
-                className="text-8xl font-black text-white leading-none"
+                className="text-6xl font-black text-white leading-none"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                MEC
+                UBM
               </div>
             </div>
             <div className="relative z-10 mt-8">
-              <div className="text-white/70 text-xs uppercase tracking-widest mb-1">Governo Federal</div>
+              <div className="text-white/70 text-xs uppercase tracking-widest mb-1">Portal de Egressos</div>
               <div
                 className="font-bold text-white text-lg"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                Brasil · União e Reconstrução
+                Centro Universitário de Barra Mansa
               </div>
               <div className="flex gap-2 mt-2">
-                {["#009c3b", "#ffdf00", "#002776"].map(c => (
-                  <div key={c} className="w-8 h-2 rounded-sm" style={{ background: c }} />
+                {["#1b3680", "#f59e0b", "#2563eb"].map(c => (
+                  <div key={c} className="w-8 h-2 rounded-sm border border-white/20" style={{ background: c }} />
                 ))}
               </div>
             </div>
@@ -66,11 +94,14 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 Formulário de Avaliação
               </h2>
               <p className="text-gray-500 text-sm max-w-xs leading-relaxed">
-                Preencha o formulário do MEC e contribua com a melhoria dos cursos da FAETERJ.
+                Preencha o formulário institucional e contribua com a melhoria contínua dos cursos do UBM.
               </p>
             </div>
 
-            <button
+            <a
+              href="https://www.ubm.br"
+              target="_blank"
+              rel="noreferrer"
               className="flex items-center gap-3 px-8 py-4 rounded-xl font-semibold text-white text-sm shadow-lg hover:opacity-90 active:scale-[0.98] transition-all"
               style={{
                 background: "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)",
@@ -80,12 +111,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
               </svg>
-              Acessar Formulário MEC
-            </button>
-
-            <p className="text-xs text-gray-400">
-              Clique para ser redirecionado ao formulário oficial
-            </p>
+              Acessar Formulário UBM / MEC
+            </a>
           </div>
         </div>
 
@@ -99,7 +126,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 </svg>
               ),
               label: "Fórum",
-              desc: "Discussões e comentários",
+              desc: "Discussões entre egressos UBM",
               color: "#4a9e3a",
               bg: "#f0faf0",
               border: "#c6e8be",
@@ -111,8 +138,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                   <path strokeLinecap="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z" />
                 </svg>
               ),
-              label: "Estágios",
-              desc: "Explore vagas disponíveis",
+              label: "Estágios e Vagas",
+              desc: "Explore ou divulgue oportunidades",
               color: "#b45309",
               bg: "#fffbeb",
               border: "#fde68a",
@@ -125,7 +152,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 </svg>
               ),
               label: "Cursos",
-              desc: "Grade e tecnologias",
+              desc: "Inscreva-se e compartilhe cursos",
               color: "#7c3aed",
               bg: "#f5f3ff",
               border: "#ddd6fe",
@@ -161,18 +188,17 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-5">
             <h3 className="font-bold text-gray-800 text-lg" style={{ fontFamily: "Outfit, sans-serif" }}>
-              Avisos Recentes
+              Avisos Recentes · UBM
             </h3>
-            <span className="text-xs text-blue-600 font-medium cursor-pointer hover:underline">Ver todos</span>
           </div>
           <div className="space-y-3">
             {[
-              { date: "28 Jul", title: "Prazo para preenchimento do formulário MEC encerra em 15 de agosto", tag: "Urgente", tagColor: "#dc2626", tagBg: "#fef2f2" },
-              { date: "22 Jul", title: "Novas vagas de estágio cadastradas na área de Tecnologia da Informação", tag: "Estágios", tagColor: "#2563eb", tagBg: "#eff6ff" },
-              { date: "15 Jul", title: "Fórum de egressos: participe da discussão sobre empregabilidade", tag: "Fórum", tagColor: "#4a9e3a", tagBg: "#f0faf0" },
+              { date: "Atual", title: "Atualize seu perfil acadêmico e profissional no Portal de Egressos UBM", tag: "Institucional", tagColor: "#1b3680", tagBg: "#eff6ff" },
+              { date: "Carreira", title: "Confira e divulgue vagas de estágio e emprego na região Sul Fluminense", tag: "Estágios", tagColor: "#2563eb", tagBg: "#eff6ff" },
+              { date: "Comunidade", title: "Participe do Fórum de Egressos do Centro Universitário de Barra Mansa", tag: "Fórum", tagColor: "#4a9e3a", tagBg: "#f0faf0" },
             ].map(n => (
-              <div key={n.title} className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
-                <div className="text-xs font-mono text-gray-400 w-10 flex-shrink-0">{n.date}</div>
+              <div key={n.title} className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors">
+                <div className="text-xs font-mono text-gray-400 w-16 flex-shrink-0">{n.date}</div>
                 <div className="flex-1 text-sm text-gray-700 leading-snug">{n.title}</div>
                 <span
                   className="px-2.5 py-1 rounded-full text-xs font-semibold flex-shrink-0"

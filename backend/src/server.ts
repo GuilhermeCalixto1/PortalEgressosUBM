@@ -2,7 +2,8 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import authRoutes from "./routes/auth";
-import modulosRoutes from "./routes/modulos";
+import cursosRoutes from "./routes/cursos";
+import estagiosRoutes from "./routes/estagio";
 import { sql } from "./db";
 
 const app = express();
@@ -19,9 +20,10 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use(authRoutes);
-app.use(modulosRoutes);
+app.use(cursosRoutes);
+app.use(estagiosRoutes);
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
-  console.log(`API rodando em http://localhost:${PORT}`);
+  console.log(`API Portal Egressos UBM rodando em http://localhost:${PORT}`);
 });
