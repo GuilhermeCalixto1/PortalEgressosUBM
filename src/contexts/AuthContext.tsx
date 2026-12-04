@@ -105,7 +105,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error(data.error || "Erro ao cadastrar usuário.");
     }
 
-    // Já faz o login automático após cadastrar
     await login(payload.email, payload.senha);
   }
 

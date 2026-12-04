@@ -13,7 +13,13 @@ interface Curso {
   inscrito: boolean;
 }
 
-export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => void }) {
+interface CursosPageProps {
+  onNavigate: (p: Page) => void;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+}
+
+export default function CursosPage({ onNavigate, searchQuery = "", onSearchChange }: CursosPageProps) {
   const { authFetch } = useAuth();
   const [cursos, setCursos] = useState<Curso[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,7 +28,6 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
   const [inscrevendoId, setInscrevendoId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tipo: "ok" | "erro"; msg: string } | null>(null);
 
-  // Estado do formulário lateral para cadastrar/compartilhar curso real
   const [novoCurso, setNovoCurso] = useState({
     titulo: "",
     modalidade: "Presencial",
@@ -97,19 +102,21 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
     }
   }
 
+  const termoBusca = (busca || searchQuery).toLowerCase();
+
   const filtrados = cursos.filter(c => {
     const matchMod =
       filtroModalidade === "Todos" ||
       (c.modalidade || "").toLowerCase() === filtroModalidade.toLowerCase();
     const matchBusca =
-      c.titulo.toLowerCase().includes(busca.toLowerCase()) ||
-      c.descricao.toLowerCase().includes(busca.toLowerCase());
+      c.titulo.toLowerCase().includes(termoBusca) ||
+      c.descricao.toLowerCase().includes(termoBusca);
     return matchMod && matchBusca;
   });
 
   return (
     <div className="min-h-screen" style={{ background: "#f0f4f9" }}>
-      <NavBar active="cursos" onNavigate={onNavigate} />
+      <NavBar active="cursos" onNavigate={onNavigate} searchQuery={searchQuery} onSearchChange={onSearchChange} />
 
       <main className="max-w-6xl mx-auto px-6 py-10">
         <div className="flex flex-col lg:flex-row gap-8">
@@ -118,7 +125,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  Cursos e Capacitações · FAETERJ
+                  Cursos e Capacitações · FAETERJ Barra Mansa
                 </h1>
                 <p className="text-gray-500 text-sm mt-1">
                   Cursos e recursos compartilhados para a comunidade acadêmica da FAETERJ
@@ -133,7 +140,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
                 placeholder="Buscar curso por título ou tema..."
                 value={busca}
                 onChange={e => setBusca(e.target.value)}
-                className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm outline-none focus:border-blue-500"
+                className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm outline-none focus:border-[#0096d6]"
               />
               <div className="flex bg-white rounded-xl p-1 border border-gray-200 gap-1">
                 {["Todos", "Presencial", "EAD", "Hibrido"].map(mod => (
@@ -142,7 +149,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
                     onClick={() => setFiltroModalidade(mod)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                       filtroModalidade === mod
-                        ? "bg-[#1b3680] text-white"
+                        ? "bg-[#0f4c81] text-white"
                         : "text-gray-500 hover:text-gray-800"
                     }`}
                   >
@@ -181,7 +188,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-blue-50 text-[#1b3680]">
+                        <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-sky-50 text-[#0f4c81]">
                           {course.modalidade || "Presencial"}
                         </span>
                         {course.carga_horaria && (
@@ -207,7 +214,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
                         className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
                           course.inscrito
                             ? "bg-emerald-100 text-emerald-800 cursor-default"
-                            : "bg-[#1b3680] hover:bg-[#2563eb] text-white disabled:opacity-50"
+                            : "bg-[#0f4c81] hover:bg-[#0096d6] text-white disabled:opacity-50"
                         }`}
                       >
                         {course.inscrito
@@ -228,10 +235,10 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-32">
               <div
                 className="px-6 py-4"
-                style={{ background: "linear-gradient(135deg, #1b3680 0%, #2150a8 100%)" }}
+                style={{ background: "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)" }}
               >
                 <h3 className="text-white font-semibold text-sm">Cadastrar Curso FAETERJ</h3>
-                <p className="text-blue-200 text-xs mt-1">
+                <p className="text-sky-100 text-xs mt-1">
                   Disponibilize capacitações para egressos e alunos
                 </p>
               </div>
@@ -247,7 +254,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
                     placeholder="Ex: Desenvolvimento Full-Stack"
                     value={novoCurso.titulo}
                     onChange={e => setNovoCurso({ ...novoCurso, titulo: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-400"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#0096d6]"
                   />
                 </div>
 
@@ -291,7 +298,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
                     placeholder="Conteúdo programático e detalhes..."
                     value={novoCurso.descricao}
                     onChange={e => setNovoCurso({ ...novoCurso, descricao: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-400 resize-none"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#0096d6] resize-none"
                   />
                 </div>
 
@@ -299,7 +306,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
                   type="submit"
                   disabled={salvandoCurso}
                   className="w-full py-3 rounded-xl font-semibold text-white text-sm transition-all hover:opacity-90 disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)" }}
+                  style={{ background: "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)" }}
                 >
                   {salvandoCurso ? "Publicando..." : "Publicar Curso"}
                 </button>

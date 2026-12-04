@@ -53,7 +53,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
         <div
           className="absolute inset-0 opacity-[0.03]"
           style={{
-            backgroundImage: "radial-gradient(circle, #1b3680 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(circle, #0f4c81 1px, transparent 1px)",
             backgroundSize: "24px 24px",
           }}
         />
@@ -67,7 +67,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             <div className="mb-6">
               <div
                 className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 shadow-lg"
-                style={{ background: "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)" }}
+                style={{ background: "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)" }}
               >
                 <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={1.5}>
                   <path strokeLinecap="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
@@ -79,7 +79,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
               </h1>
               <p className="text-gray-500 mt-1 text-sm">
                 {mode === "register"
-                  ? "Crie sua conta no Portal de Egressos FAETERJ"
+                  ? "Crie sua conta no Portal de Egressos FAETERJ Barra Mansa"
                   : "Acesse sua conta institucional"}
               </p>
             </div>
@@ -96,7 +96,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                   }}
                   className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
                     mode === m
-                      ? "bg-white text-blue-700 shadow-sm"
+                      ? "bg-white text-[#0f4c81] shadow-sm"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -131,8 +131,8 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                       onBlur={() => setFocused(null)}
                       className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                       style={{
-                        borderColor: focused === "nome" ? "#2563eb" : "#e5e7eb",
-                        boxShadow: focused === "nome" ? "0 0 0 3px rgba(37,99,235,0.1)" : "none",
+                        borderColor: focused === "nome" ? "#0096d6" : "#e5e7eb",
+                        boxShadow: focused === "nome" ? "0 0 0 3px rgba(0,150,214,0.12)" : "none",
                       }}
                     />
                   </div>
@@ -144,10 +144,10 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                       </label>
                       <input
                         type="text"
-                        placeholder="Ex: Eng. Software"
+                        placeholder="Ex: Sistemas p/ Internet"
                         value={form.nome_curso}
                         onChange={e => setForm({ ...form, nome_curso: e.target.value })}
-                        className="w-full px-3 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-500"
+                        className="w-full px-3 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#0096d6]"
                       />
                     </div>
                     <div>
@@ -159,7 +159,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                         placeholder="Ex: 2025"
                         value={form.ano_formatura}
                         onChange={e => setForm({ ...form, ano_formatura: e.target.value })}
-                        className="w-full px-3 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-500"
+                        className="w-full px-3 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#0096d6]"
                       />
                     </div>
                   </div>
@@ -180,8 +180,8 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                   onBlur={() => setFocused(null)}
                   className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                   style={{
-                    borderColor: focused === "email" ? "#2563eb" : "#e5e7eb",
-                    boxShadow: focused === "email" ? "0 0 0 3px rgba(37,99,235,0.1)" : "none",
+                    borderColor: focused === "email" ? "#0096d6" : "#e5e7eb",
+                    boxShadow: focused === "email" ? "0 0 0 3px rgba(0,150,214,0.12)" : "none",
                   }}
                 />
               </div>
@@ -200,8 +200,8 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                   onBlur={() => setFocused(null)}
                   className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                   style={{
-                    borderColor: focused === "senha" ? "#2563eb" : "#e5e7eb",
-                    boxShadow: focused === "senha" ? "0 0 0 3px rgba(37,99,235,0.1)" : "none",
+                    borderColor: focused === "senha" ? "#0096d6" : "#e5e7eb",
+                    boxShadow: focused === "senha" ? "0 0 0 3px rgba(0,150,214,0.12)" : "none",
                   }}
                 />
               </div>
@@ -211,8 +211,8 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                 disabled={submitting}
                 className="w-full py-3.5 rounded-xl font-semibold text-white text-sm mt-2 transition-all hover:opacity-90 active:scale-[0.99] shadow-lg disabled:opacity-50"
                 style={{
-                  background: "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)",
-                  boxShadow: "0 4px 16px rgba(37,99,235,0.35)",
+                  background: "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)",
+                  boxShadow: "0 4px 16px rgba(15,76,129,0.3)",
                 }}
               >
                 {submitting
@@ -224,7 +224,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             </form>
 
             <p className="text-center text-xs text-gray-400 mt-6">
-              Portal de Egressos · FAETERJ © 2026
+              Portal de Egressos · FAETERJ Barra Mansa © 2026
             </p>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
       <div
         className="hidden lg:flex flex-col flex-1 relative overflow-hidden"
         style={{
-          background: "linear-gradient(145deg, #1b3680 0%, #1e4db7 45%, #2563eb 100%)",
+          background: "linear-gradient(145deg, #0f4c81 0%, #1565a8 50%, #0096d6 100%)",
         }}
       >
         <div className="absolute inset-0 overflow-hidden">
@@ -244,7 +244,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
           />
           <div
             className="absolute bottom-0 left-0 w-80 h-80 opacity-15"
-            style={{ background: "radial-gradient(circle, #f59e0b 0%, transparent 70%)" }}
+            style={{ background: "radial-gradient(circle, #38bdf8 0%, transparent 70%)" }}
           />
         </div>
 
@@ -254,9 +254,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
           <div>
             <div
               className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-6 tracking-wider uppercase"
-              style={{ background: "rgba(245,158,11,0.2)", color: "#fcd34d", border: "1px solid rgba(245,158,11,0.35)" }}
+              style={{ background: "rgba(56,189,248,0.2)", color: "#bae6fd", border: "1px solid rgba(56,189,248,0.35)" }}
             >
-              Portal de Egressos FAETERJ
+              Portal de Egressos · FAETERJ Barra Mansa
             </div>
             <h2
               className="text-6xl font-bold text-white leading-none mb-6"
@@ -264,16 +264,16 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             >
               Bem-<br />vindo!
             </h2>
-            <p className="text-blue-100 text-lg leading-relaxed mb-8 max-w-md">
-              Este espaço foi criado para conectar ex-alunos, alunos e professores da Faculdade de Educação Tecnológica do Estado do Rio de Janeiro.
+            <p className="text-sky-100 text-lg leading-relaxed mb-8 max-w-md">
+              Este espaço foi criado para conectar ex-alunos, alunos e professores da Faculdade de Educação Tecnológica do Estado do Rio de Janeiro — Unidade Barra Mansa.
             </p>
-            <p className="text-blue-200 text-sm leading-relaxed max-w-md">
+            <p className="text-sky-200 text-sm leading-relaxed max-w-md">
               Compartilhe experiências, explore oportunidades de estágio e emprego e acompanhe cursos de atualização continuada na FAETERJ.
             </p>
 
             <div className="flex gap-3 mt-10">
               {[
-                { n: "FAETERJ", l: "Rio de Janeiro" },
+                { n: "FAETERJ", l: "Barra Mansa" },
                 { n: "FAETEC", l: "Rede Estadual" },
                 { n: "100%", l: "Conectado" },
               ].map(stat => (
@@ -285,14 +285,14 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                   <div className="text-2xl font-bold text-white" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {stat.n}
                   </div>
-                  <div className="text-xs text-blue-200 mt-0.5">{stat.l}</div>
+                  <div className="text-xs text-sky-200 mt-0.5">{stat.l}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <p className="text-blue-300/70 text-xs">
-            FAETERJ · Faculdade de Educação Tecnológica do Estado do Rio de Janeiro — RJ
+          <p className="text-sky-200/70 text-xs">
+            FAETERJ Barra Mansa · Faculdade de Educação Tecnológica do Estado do Rio de Janeiro — RJ
           </p>
         </div>
       </div>

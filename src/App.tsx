@@ -10,12 +10,13 @@ export type Page = "login" | "home" | "forum" | "estagios" | "cursos";
 
 function AppContent() {
   const [page, setPage] = useState<Page>("home");
+  const [searchQuery, setSearchQuery] = useState("");
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: "#f0f4f9" }}>
-        <p className="text-sm font-semibold text-[#1b3680]">Carregando Portal de Egressos FAETERJ...</p>
+        <p className="text-sm font-semibold text-[#0f4c81]">Carregando Portal de Egressos FAETERJ...</p>
       </div>
     );
   }
@@ -26,10 +27,18 @@ function AppContent() {
 
   return (
     <div className="min-h-screen" style={{ background: "#f0f4f9" }}>
-      {page === "home" && <HomePage onNavigate={setPage} />}
-      {page === "forum" && <ForumPage onNavigate={setPage} />}
-      {page === "estagios" && <EstagiosPage onNavigate={setPage} />}
-      {page === "cursos" && <CursosPage onNavigate={setPage} />}
+      {page === "home" && (
+        <HomePage onNavigate={setPage} searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      )}
+      {page === "forum" && (
+        <ForumPage onNavigate={setPage} searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      )}
+      {page === "estagios" && (
+        <EstagiosPage onNavigate={setPage} searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      )}
+      {page === "cursos" && (
+        <CursosPage onNavigate={setPage} searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      )}
     </div>
   );
 }

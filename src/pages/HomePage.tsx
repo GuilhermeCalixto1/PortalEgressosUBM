@@ -3,7 +3,13 @@ import NavBar from "../components/NavBar";
 import type { Page } from "../App";
 import { useAuth } from "../contexts/AuthContext";
 
-export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void }) {
+interface HomePageProps {
+  onNavigate: (p: Page) => void;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+}
+
+export default function HomePage({ onNavigate, searchQuery, onSearchChange }: HomePageProps) {
   const { user, refreshProfile } = useAuth();
 
   useEffect(() => {
@@ -12,14 +18,14 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
 
   return (
     <div className="min-h-screen" style={{ background: "#f0f4f9" }}>
-      <NavBar active="home" onNavigate={onNavigate} />
+      <NavBar active="home" onNavigate={onNavigate} searchQuery={searchQuery} onSearchChange={onSearchChange} />
 
       <main className="max-w-6xl mx-auto px-6 py-10">
         {/* Card de Boas-vindas com Dados Reais do Egresso */}
         <div className="bg-white rounded-2xl p-6 mb-8 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 mb-2">
-              Comunidade FAETERJ · {user?.perfil?.toUpperCase() || "EGRESSO"}
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-[#0f4c81] border border-sky-200 mb-2">
+              Comunidade FAETERJ Barra Mansa · {user?.perfil?.toUpperCase() || "EGRESSO"}
             </span>
             <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
               Olá, {user?.nome || "Egresso(a)"}!
@@ -27,7 +33,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
             <p className="text-sm text-gray-500 mt-1">
               {user?.nome_curso
                 ? `Curso: ${user.nome_curso}${user.ano_formatura ? ` · Turma de ${user.ano_formatura}` : ""}`
-                : "Faculdade de Educação Tecnológica do Estado do Rio de Janeiro — Portal de Egressos"}
+                : "Faculdade de Educação Tecnológica do Estado do Rio de Janeiro — Unidade Barra Mansa"}
             </p>
           </div>
           <div className="text-xs text-gray-400">
@@ -43,7 +49,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
           {/* Left - FAETERJ & MEC branding */}
           <div
             className="flex-1 flex flex-col justify-between p-10 relative overflow-hidden"
-            style={{ background: "linear-gradient(135deg, #1b3680 0%, #1565c0 100%)" }}
+            style={{ background: "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)" }}
           >
             <div
               className="absolute -bottom-8 -left-8 w-48 h-48 rounded-full opacity-10"
@@ -62,6 +68,9 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
               >
                 FAETERJ
               </div>
+              <div className="text-sky-200 text-lg font-semibold mt-1">
+                Unidade Barra Mansa
+              </div>
             </div>
             <div className="relative z-10 mt-8">
               <div className="text-white/70 text-xs uppercase tracking-widest mb-1">Portal de Egressos</div>
@@ -72,7 +81,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 Faculdade de Educação Tecnológica do Estado do Rio de Janeiro
               </div>
               <div className="flex gap-2 mt-2">
-                {["#1b3680", "#f59e0b", "#2563eb"].map(c => (
+                {["#0f4c81", "#0096d6", "#38bdf8"].map(c => (
                   <div key={c} className="w-8 h-2 rounded-sm border border-white/20" style={{ background: c }} />
                 ))}
               </div>
@@ -85,33 +94,33 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
             style={{ background: "#f8fafc" }}
           >
             <div className="text-center">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto mb-4">
-                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#2563eb" strokeWidth={1.8}>
+              <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center mx-auto mb-4">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#0f4c81" strokeWidth={1.8}>
                   <path strokeLinecap="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                 </svg>
               </div>
               <h2 className="text-xl font-bold text-gray-800 mb-2" style={{ fontFamily: "Outfit, sans-serif" }}>
-                Formulário de Avaliação
+                Portal Institucional FAETERJ BM
               </h2>
               <p className="text-gray-500 text-sm max-w-xs leading-relaxed">
-                Preencha o formulário institucional e contribua com a melhoria contínua dos cursos da FAETERJ.
+                Acesse o portal oficial da FAETERJ Barra Mansa e contribua com a melhoria contínua dos cursos da unidade.
               </p>
             </div>
 
             <a
-              href="https://www.faetec.rj.gov.br"
+              href="https://www.faeterjbm.com.br/"
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-3 px-8 py-4 rounded-xl font-semibold text-white text-sm shadow-lg hover:opacity-90 active:scale-[0.98] transition-all"
               style={{
-                background: "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)",
-                boxShadow: "0 4px 16px rgba(37,99,235,0.3)",
+                background: "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)",
+                boxShadow: "0 4px 16px rgba(15,76,129,0.3)",
               }}
             >
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
               </svg>
-              Acessar Formulário FAETERJ / MEC
+              Acessar Site FAETERJ Barra Mansa
             </a>
           </div>
         </div>
@@ -140,9 +149,9 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
               ),
               label: "Estágios e Vagas",
               desc: "Explore ou divulgue oportunidades",
-              color: "#b45309",
-              bg: "#fffbeb",
-              border: "#fde68a",
+              color: "#0f4c81",
+              bg: "#f0f7ff",
+              border: "#bae6fd",
               page: "estagios" as Page,
             },
             {
@@ -153,9 +162,9 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
               ),
               label: "Cursos",
               desc: "Inscreva-se e compartilhe cursos",
-              color: "#7c3aed",
-              bg: "#f5f3ff",
-              border: "#ddd6fe",
+              color: "#0096d6",
+              bg: "#ecfeff",
+              border: "#a5f3fc",
               page: "cursos" as Page,
             },
           ].map(card => (
@@ -188,13 +197,13 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-5">
             <h3 className="font-bold text-gray-800 text-lg" style={{ fontFamily: "Outfit, sans-serif" }}>
-              Avisos Recentes · FAETERJ
+              Avisos Recentes · FAETERJ Barra Mansa
             </h3>
           </div>
           <div className="space-y-3">
             {[
-              { date: "Atual", title: "Atualize seu perfil acadêmico e profissional no Portal de Egressos FAETERJ", tag: "Institucional", tagColor: "#1b3680", tagBg: "#eff6ff" },
-              { date: "Carreira", title: "Confira e divulgue vagas de estágio e emprego na região", tag: "Estágios", tagColor: "#2563eb", tagBg: "#eff6ff" },
+              { date: "Atual", title: "Atualize seu perfil acadêmico e profissional no Portal de Egressos FAETERJ", tag: "Institucional", tagColor: "#0f4c81", tagBg: "#eff6ff" },
+              { date: "Carreira", title: "Confira e divulgue vagas de estágio e emprego em Barra Mansa e região", tag: "Estágios", tagColor: "#0096d6", tagBg: "#ecfeff" },
               { date: "Comunidade", title: "Participe do Fórum de Egressos da Faculdade de Educação Tecnológica do Estado do Rio de Janeiro", tag: "Fórum", tagColor: "#4a9e3a", tagBg: "#f0faf0" },
             ].map(n => (
               <div key={n.title} className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors">

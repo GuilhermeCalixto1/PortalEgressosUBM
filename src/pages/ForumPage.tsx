@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import NavBar from "../components/NavBar";
 import type { Page } from "../App";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+import { useAuth } from "../contexts/AuthContext";
 
 interface RespostaForum {
   id: string;
@@ -24,7 +23,13 @@ interface TopicoForum {
   respostas?: RespostaForum[];
 }
 
-const CORES_AVATAR = ["#7c3aed", "#2563eb", "#4a9e3a", "#b45309", "#dc2626", "#0891b2"];
+interface ForumPageProps {
+  onNavigate: (p: Page) => void;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+}
+
+const CORES_AVATAR = ["#0f4c81", "#0096d6", "#4a9e3a", "#b45309", "#dc2626", "#0891b2"];
 
 function getCorAvatar(nome: string) {
   let soma = 0;
@@ -33,12 +38,14 @@ function getCorAvatar(nome: string) {
 }
 
 function getIniciais(nome: string) {
-  return nome
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(p => p[0].toUpperCase())
-    .join("") || "EG";
+  return (
+    nome
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join("") || "EG"
+  );
 }
 
 function formatarDataRelativa(isoDate?: string) {
@@ -51,7 +58,8 @@ function formatarDataRelativa(isoDate?: string) {
   return new Date(isoDate).toLocaleDateString("pt-BR");
 }
 
-export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => void }) {
+export default function ForumPage({ onNavigate, searchQuery = "", onSearchChange }: ForumPageProps) {
+  const { authFetch } = useAuth();
   const [topicos, setTopicos] = useState<TopicoForum[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -62,22 +70,20 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
   const [enviando, setEnviando] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  // Controle de respostas por tópico
   const [topicoAbertoId, setTopicoAbertoId] = useState<string | null>(null);
   const [respostasPorTopico, setRespostasPorTopico] = useState<Record<string, RespostaForum[]>>({});
   const [textoResposta, setTextoResposta] = useState<Record<string, string>>({});
   const [enviandoRespostaId, setEnviandoRespostaId] = useState<string | null>(null);
 
-  const getToken = () => localStorage.getItem("token") || "";
-
   const carregarTopicos = async () => {
     try {
       setCarregando(true);
       setErro(null);
-      const res = await fetch(`${API_URL}/forum/topicos`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      if (!res.ok) throw new Error("Não foi possível carregar as publicações do fórum.");
+      const res = await authFetch("/forum/topicos");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Não foi possível carregar as publicações do fórum.");
+      }
       const data = await res.json();
       setTopicos(Array.isArray(data) ? data : data.topicos || []);
     } catch (e: unknown) {
@@ -93,7 +99,7 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
 
   const participantes = useMemo(() => {
     const mapa = new Map<string, { name: string; course: string; avatar: string; color: string }>();
-    topicos.forEach(t => {
+    topicos.forEach((t) => {
       const nome = t.autor_nome || "Usuário FAETERJ";
       if (!mapa.has(nome)) {
         mapa.set(nome, {
@@ -107,6 +113,17 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
     return Array.from(mapa.values());
   }, [topicos]);
 
+  const topicosFiltrados = useMemo(() => {
+    const termo = searchQuery.trim().toLowerCase();
+    if (!termo) return topicos;
+    return topicos.filter(
+      (t) =>
+        t.titulo.toLowerCase().includes(termo) ||
+        t.conteudo.toLowerCase().includes(termo) ||
+        (t.autor_nome || "").toLowerCase().includes(termo)
+    );
+  }, [topicos, searchQuery]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject.trim() || !message.trim() || enviando) return;
@@ -114,12 +131,8 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
     try {
       setEnviando(true);
       setErro(null);
-      const res = await fetch(`${API_URL}/forum/topicos`, {
+      const res = await authFetch("/forum/topicos", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
         body: JSON.stringify({
           titulo: subject.trim(),
           conteudo: message.trim(),
@@ -151,13 +164,11 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
     setTopicoAbertoId(topicoId);
 
     try {
-      const res = await fetch(`${API_URL}/forum/topicos/${topicoId}`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
+      const res = await authFetch(`/forum/topicos/${topicoId}`);
       if (res.ok) {
         const data = await res.json();
         const lista = data.respostas || data.topico?.respostas || [];
-        setRespostasPorTopico(prev => ({ ...prev, [topicoId]: lista }));
+        setRespostasPorTopico((prev) => ({ ...prev, [topicoId]: lista }));
       }
     } catch {
       // Mantém lista atual caso falhe
@@ -170,18 +181,14 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
 
     try {
       setEnviandoRespostaId(topicoId);
-      const res = await fetch(`${API_URL}/forum/topicos/${topicoId}/respostas`, {
+      const res = await authFetch(`/forum/topicos/${topicoId}/respostas`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
         body: JSON.stringify({ conteudo }),
       });
 
       if (!res.ok) throw new Error("Erro ao enviar resposta.");
 
-      setTextoResposta(prev => ({ ...prev, [topicoId]: "" }));
+      setTextoResposta((prev) => ({ ...prev, [topicoId]: "" }));
       await toggleRespostas(topicoId);
       setTopicoAbertoId(topicoId);
       await carregarTopicos();
@@ -194,7 +201,7 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
 
   return (
     <div className="min-h-screen" style={{ background: "#f0f4f9" }}>
-      <NavBar active="forum" onNavigate={onNavigate} />
+      <NavBar active="forum" onNavigate={onNavigate} searchQuery={searchQuery} onSearchChange={onSearchChange} />
 
       <main className="max-w-6xl mx-auto px-6 py-10">
         {/* Header */}
@@ -205,7 +212,10 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
               style={{ background: "linear-gradient(135deg, #4a9e3a, #6abf4b)" }}
             >
               <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={1.8}>
-                <path strokeLinecap="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                <path
+                  strokeLinecap="round"
+                  d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"
+                />
               </svg>
             </div>
             <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
@@ -213,7 +223,7 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
             </h1>
           </div>
           <p className="text-gray-500 text-sm ml-13">
-            Compartilhe experiências e interaja com egressos, alunos e professores da FAETERJ
+            Compartilhe experiências e interaja com egressos, alunos e professores da FAETERJ Barra Mansa
           </p>
         </div>
 
@@ -230,10 +240,11 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
               <div
                 className="px-6 py-4 flex items-center gap-2"
-                style={{ background: "linear-gradient(135deg, #1b3680 0%, #2150a8 100%)" }}
+                style={{ background: "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)" }}
               >
                 <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={2}>
-                  <circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 8v4m0 4h.01" />
+                  <circle cx="12" cy="12" r="10" />
+                  <path strokeLinecap="round" d="M12 8v4m0 4h.01" />
                 </svg>
                 <span className="text-white font-semibold text-sm">Nova Publicação</span>
               </div>
@@ -247,14 +258,14 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                     type="text"
                     placeholder="Título da sua publicação..."
                     value={subject}
-                    onChange={e => setSubject(e.target.value)}
+                    onChange={(e) => setSubject(e.target.value)}
                     onFocus={() => setFocusedField("subject")}
                     onBlur={() => setFocusedField(null)}
                     maxLength={200}
                     className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                     style={{
-                      borderColor: focusedField === "subject" ? "#2563eb" : "#e5e7eb",
-                      boxShadow: focusedField === "subject" ? "0 0 0 3px rgba(37,99,235,0.1)" : "none",
+                      borderColor: focusedField === "subject" ? "#0096d6" : "#e5e7eb",
+                      boxShadow: focusedField === "subject" ? "0 0 0 3px rgba(0,150,214,0.12)" : "none",
                     }}
                   />
                 </div>
@@ -266,23 +277,21 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                   <textarea
                     placeholder="Escreva sua mensagem aqui..."
                     value={message}
-                    onChange={e => setMessage(e.target.value)}
+                    onChange={(e) => setMessage(e.target.value)}
                     onFocus={() => setFocusedField("message")}
                     onBlur={() => setFocusedField(null)}
                     maxLength={500}
                     rows={4}
                     className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all resize-none"
                     style={{
-                      borderColor: focusedField === "message" ? "#2563eb" : "#e5e7eb",
-                      boxShadow: focusedField === "message" ? "0 0 0 3px rgba(37,99,235,0.1)" : "none",
+                      borderColor: focusedField === "message" ? "#0096d6" : "#e5e7eb",
+                      boxShadow: focusedField === "message" ? "0 0 0 3px rgba(0,150,214,0.12)" : "none",
                     }}
                   />
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-400">
-                    {message.length}/500 caracteres
-                  </span>
+                  <span className="text-xs text-gray-400">{message.length}/500 caracteres</span>
                   <button
                     type="submit"
                     disabled={enviando}
@@ -290,7 +299,7 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                     style={{
                       background: submitted
                         ? "linear-gradient(135deg, #4a9e3a, #6abf4b)"
-                        : "linear-gradient(135deg, #1b3680 0%, #2563eb 100%)",
+                        : "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)",
                     }}
                   >
                     {submitted ? "Publicado!" : enviando ? "Publicando..." : "Publicar"}
@@ -309,18 +318,21 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                 <div className="bg-white rounded-2xl p-6 text-sm text-gray-500 border border-gray-100">
                   Carregando discussões do fórum...
                 </div>
-              ) : topicos.length === 0 ? (
+              ) : topicosFiltrados.length === 0 ? (
                 <div className="bg-white rounded-2xl p-6 text-sm text-gray-500 border border-gray-100">
-                  Nenhuma publicação encontrada ainda. Seja o primeiro a iniciar uma discussão!
+                  Nenhuma publicação encontrada.
                 </div>
               ) : (
-                topicos.map(post => {
+                topicosFiltrados.map((post) => {
                   const autor = post.autor_nome || "Usuário FAETERJ";
                   const aberto = topicoAbertoId === post.id;
                   const respostas = respostasPorTopico[post.id] || post.respostas || [];
 
                   return (
-                    <div key={post.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
+                    <div
+                      key={post.id}
+                      className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow"
+                    >
                       <div className="flex items-start gap-3 mb-3">
                         <div
                           className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
@@ -345,9 +357,11 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                         <button
                           type="button"
                           onClick={() => toggleRespostas(post.id)}
-                          className="flex items-center gap-1.5 font-medium text-blue-700 hover:text-blue-900 transition-colors"
+                          className="flex items-center gap-1.5 font-medium text-[#0f4c81] hover:text-[#0096d6] transition-colors"
                         >
-                          {aberto ? "Ocultar respostas" : `Ver / responder (${post.total_respostas ?? respostas.length})`}
+                          {aberto
+                            ? "Ocultar respostas"
+                            : `Ver / responder (${post.total_respostas ?? respostas.length})`}
                         </button>
                       </div>
 
@@ -356,11 +370,13 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                           {respostas.length === 0 ? (
                             <p className="text-xs text-gray-400">Ainda não há respostas neste tópico.</p>
                           ) : (
-                            respostas.map(resp => (
+                            respostas.map((resp) => (
                               <div key={resp.id} className="bg-gray-50 rounded-xl p-3 text-sm">
                                 <div className="flex items-center justify-between mb-1">
                                   <span className="font-semibold text-gray-800 text-xs">{resp.autor_nome}</span>
-                                  <span className="text-[11px] text-gray-400">{formatarDataRelativa(resp.criado_em)}</span>
+                                  <span className="text-[11px] text-gray-400">
+                                    {formatarDataRelativa(resp.criado_em)}
+                                  </span>
                                 </div>
                                 <p className="text-gray-600 text-xs leading-relaxed">{resp.conteudo}</p>
                               </div>
@@ -372,14 +388,16 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                               type="text"
                               placeholder="Escreva uma resposta..."
                               value={textoResposta[post.id] || ""}
-                              onChange={e => setTextoResposta(prev => ({ ...prev, [post.id]: e.target.value }))}
-                              className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs outline-none focus:border-blue-500"
+                              onChange={(e) =>
+                                setTextoResposta((prev) => ({ ...prev, [post.id]: e.target.value }))
+                              }
+                              className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs outline-none focus:border-[#0096d6]"
                             />
                             <button
                               type="button"
                               disabled={enviandoRespostaId === post.id}
                               onClick={() => handleEnviarResposta(post.id)}
-                              className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#1b3680] hover:opacity-90 disabled:opacity-60"
+                              className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0f4c81] hover:opacity-90 disabled:opacity-60"
                             >
                               {enviandoRespostaId === post.id ? "..." : "Responder"}
                             </button>
@@ -398,7 +416,7 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-32">
               <div
                 className="px-5 py-4 flex items-center gap-2"
-                style={{ background: "linear-gradient(135deg, #1b3680 0%, #2150a8 100%)" }}
+                style={{ background: "linear-gradient(135deg, #0f4c81 0%, #0096d6 100%)" }}
               >
                 <span className="text-white font-semibold text-sm">Participantes</span>
                 <span className="ml-auto bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">
@@ -409,8 +427,11 @@ export default function ForumPage({ onNavigate }: { onNavigate: (p: Page) => voi
                 {participantes.length === 0 ? (
                   <div className="px-5 py-4 text-xs text-gray-400">Nenhum participante ativo ainda.</div>
                 ) : (
-                  participantes.map(p => (
-                    <div key={p.name} className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 transition-colors">
+                  participantes.map((p) => (
+                    <div
+                      key={p.name}
+                      className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 transition-colors"
+                    >
                       <div
                         className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
                         style={{ background: p.color }}
