@@ -4,9 +4,9 @@
 @theme {
   --font-display: 'Outfit', sans-serif;
   --font-body: 'Inter', sans-serif;
-  --color-faet-navy: #1b3680;
-  --color-faet-blue: #2563eb;
-  --color-faet-sky: #3b9fd1;
+  --color-faet-navy: #0f4c81;
+  --color-faet-blue: #1565a8;
+  --color-faet-sky: #0096d6;
   --color-faet-green: #4a9e3a;
   --color-faet-green-light: #6abf4b;
   --color-faet-bg: #f0f4f9;
@@ -15,10 +15,15 @@
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(27,54,128,0.2) transparent;
+  scrollbar-color: rgba(15, 76, 129, 0.2) transparent;
 }
-*::-webkit-scrollbar { width: 4px; }
-*::-webkit-scrollbar-thumb { background: rgba(27,54,128,0.2); border-radius: 2px; }
+*::-webkit-scrollbar {
+  width: 4px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(15, 76, 129, 0.2);
+  border-radius: 2px;
+}
 
 body {
   font-family: 'Inter', sans-serif;

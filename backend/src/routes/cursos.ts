@@ -1,10 +1,9 @@
-import { Router, Request, Response } from "express";
+import { Router, Response } from "express";
 import { sql } from "../db";
 import { requireAuth, AuthRequest } from "../middleware/auth";
 
 const router = Router();
 
-// Listar todos os cursos (e marcar se o usuário logado já está inscrito)
 router.get("/cursos", requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const cursos = await sql`
@@ -33,7 +32,6 @@ router.get("/cursos", requireAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
-// Cadastrar / compartilhar novo curso
 router.post("/cursos", requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const { titulo, descricao, modalidade, carga_horaria } = req.body;
@@ -60,7 +58,6 @@ router.post("/cursos", requireAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
-// Inscrever usuário logado em um curso
 router.post("/cursos/:id/inscrever", requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;

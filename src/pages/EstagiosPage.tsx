@@ -14,9 +14,15 @@ interface Estagio {
   criado_em: string;
 }
 
+interface EstagiosPageProps {
+  onNavigate: (p: Page) => void;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+}
+
 const FILTER_OPTIONS = ["Todos", "Presencial", "Híbrido", "Remoto"];
 
-export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => void }) {
+export default function EstagiosPage({ onNavigate, searchQuery = "", onSearchChange }: EstagiosPageProps) {
   const { authFetch } = useAuth();
   const [vagas, setVagas] = useState<Estagio[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,7 +31,6 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
   const [filter, setFilter] = useState("Todos");
   const [busca, setBusca] = useState("");
 
-  // Modal de nova vaga
   const [modalAberto, setModalAberto] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erroModal, setErroModal] = useState<string | null>(null);
@@ -89,26 +94,29 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
     setSaved(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
   };
 
+  const termoBusca = (busca || searchQuery).toLowerCase();
+
   const filtered = vagas.filter(v => {
     const matchFilter =
       filter === "Todos" ||
       (v.local_ou_modelo || "").toLowerCase().includes(filter.toLowerCase());
     const matchBusca =
-      v.titulo.toLowerCase().includes(busca.toLowerCase()) ||
-      v.empresa.toLowerCase().includes(busca.toLowerCase());
+      v.titulo.toLowerCase().includes(termoBusca) ||
+      v.empresa.toLowerCase().includes(termoBusca) ||
+      v.descricao.toLowerCase().includes(termoBusca);
     return matchFilter && matchBusca;
   });
 
   return (
     <div className="min-h-screen" style={{ background: "#f0f4f9" }}>
-      <NavBar active="estagios" onNavigate={onNavigate} />
+      <NavBar active="estagios" onNavigate={onNavigate} searchQuery={searchQuery} onSearchChange={onSearchChange} />
 
       <main className="max-w-6xl mx-auto px-6 py-10">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-              Estágios e Vagas · FAETERJ
+              Estágios e Vagas · FAETERJ Barra Mansa
             </h1>
             <p className="text-gray-500 text-sm mt-1">
               {filtered.length} oportunidade(s) disponível(is) na rede de egressos da FAETERJ
@@ -117,7 +125,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
 
           <button
             onClick={() => setModalAberto(true)}
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[#1b3680] bg-[#f59e0b] hover:bg-amber-400 shadow-sm transition-all"
+            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0096d6] shadow-sm transition-all"
           >
             + Cadastrar Nova Vaga
           </button>
@@ -130,7 +138,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
             placeholder="Filtrar por cargo ou empresa..."
             value={busca}
             onChange={e => setBusca(e.target.value)}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm outline-none focus:border-blue-500"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm outline-none focus:border-[#0096d6]"
           />
 
           <div className="flex bg-white rounded-xl p-1 border border-gray-100 shadow-sm gap-1">
@@ -145,7 +153,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                 }`}
                 style={
                   filter === opt
-                    ? { background: "linear-gradient(135deg, #1b3680, #2563eb)" }
+                    ? { background: "linear-gradient(135deg, #0f4c81, #0096d6)" }
                     : {}
                 }
               >
@@ -175,16 +183,16 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                   className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all hover:-translate-y-0.5 overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-1.5 w-full bg-[#1b3680]" />
+                    <div className="h-1.5 w-full bg-gradient-to-r from-[#0f4c81] to-[#0096d6]" />
                     <div className="p-5">
                       <div className="flex items-start justify-between mb-3">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-[#1b3680]">
+                        <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-[#0f4c81]">
                           {vaga.empresa.charAt(0).toUpperCase()}
                         </div>
                         <button
                           onClick={() => toggleSave(vaga.id)}
                           className="transition-colors"
-                          style={{ color: saved.includes(vaga.id) ? "#f59e0b" : "#d1d5db" }}
+                          style={{ color: saved.includes(vaga.id) ? "#0096d6" : "#d1d5db" }}
                         >
                           <svg width="20" height="20" viewBox="0 0 24 24" fill={saved.includes(vaga.id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
@@ -195,10 +203,10 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                       <h3 className="font-bold text-gray-900 text-sm leading-snug mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {vaga.titulo}
                       </h3>
-                      <p className="text-xs font-medium text-[#2563eb] mb-3">{vaga.empresa}</p>
+                      <p className="text-xs font-medium text-[#0096d6] mb-3">{vaga.empresa}</p>
 
                       <div className="text-xs text-gray-500 mb-3">
-                        📍 {vaga.local_ou_modelo || "Presencial · Rio de Janeiro"}
+                        📍 {vaga.local_ou_modelo || "Presencial · Barra Mansa / RJ"}
                       </div>
 
                       <p className="text-xs text-gray-600 leading-relaxed mb-3">{vaga.descricao}</p>
@@ -221,7 +229,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                       className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                         jaCandidatou
                           ? "bg-emerald-100 text-emerald-800 cursor-default"
-                          : "bg-[#1b3680] hover:bg-[#2563eb] text-white"
+                          : "bg-[#0f4c81] hover:bg-[#0096d6] text-white"
                       }`}
                     >
                       {jaCandidatou ? "Interesse Enviado ✓" : "Candidatar-se"}
@@ -239,7 +247,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
-              <h2 className="text-lg font-bold text-[#1b3680]">Divulgar Nova Vaga · FAETERJ</h2>
+              <h2 className="text-lg font-bold text-[#0f4c81]">Divulgar Nova Vaga · FAETERJ BM</h2>
               <button
                 onClick={() => setModalAberto(false)}
                 className="text-gray-400 hover:text-gray-700 font-bold"
@@ -258,10 +266,10 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                 <input
                   type="text"
                   required
-                  placeholder="Ex: Estagiário de Engenharia de Software"
+                  placeholder="Ex: Estagiário de Sistemas para Internet"
                   value={novaVaga.titulo}
                   onChange={e => setNovaVaga({ ...novaVaga, titulo: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#0096d6]"
                 />
               </div>
 
@@ -274,7 +282,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                     placeholder="Nome da empresa"
                     value={novaVaga.empresa}
                     onChange={e => setNovaVaga({ ...novaVaga, empresa: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#0096d6]"
                   />
                 </div>
                 <div>
@@ -299,7 +307,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                   placeholder="Atividades, horário, bolsa ou salário..."
                   value={novaVaga.descricao}
                   onChange={e => setNovaVaga({ ...novaVaga, descricao: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-500 resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#0096d6] resize-none"
                 />
               </div>
 
@@ -310,7 +318,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                   placeholder="Ex: React, TypeScript, SQL..."
                   value={novaVaga.requisitos}
                   onChange={e => setNovaVaga({ ...novaVaga, requisitos: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#0096d6]"
                 />
               </div>
 
@@ -325,7 +333,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                 <button
                   type="submit"
                   disabled={salvando}
-                  className="px-5 py-2 text-sm font-semibold text-white bg-[#1b3680] hover:bg-[#2563eb] rounded-xl disabled:opacity-50"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0096d6] rounded-xl disabled:opacity-50"
                 >
                   {salvando ? "Salvando..." : "Publicar Vaga"}
                 </button>
