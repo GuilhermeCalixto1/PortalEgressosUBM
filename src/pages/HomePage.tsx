@@ -19,7 +19,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
         <div className="bg-white rounded-2xl p-6 mb-8 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 mb-2">
-              Comunidade UBM · {user?.perfil?.toUpperCase() || "EGRESSO"}
+              Comunidade FAETERJ · {user?.perfil?.toUpperCase() || "EGRESSO"}
             </span>
             <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
               Olá, {user?.nome || "Egresso(a)"}!
@@ -27,7 +27,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
             <p className="text-sm text-gray-500 mt-1">
               {user?.nome_curso
                 ? `Curso: ${user.nome_curso}${user.ano_formatura ? ` · Turma de ${user.ano_formatura}` : ""}`
-                : "Centro Universitário de Barra Mansa — Portal de Egressos"}
+                : "Faculdade de Educação Tecnológica do Estado do Rio de Janeiro — Portal de Egressos"}
             </p>
           </div>
           <div className="text-xs text-gray-400">
@@ -40,7 +40,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
           className="rounded-2xl overflow-hidden mb-8 flex flex-col lg:flex-row shadow-xl"
           style={{ minHeight: 300 }}
         >
-          {/* Left - UBM & MEC branding */}
+          {/* Left - FAETERJ & MEC branding */}
           <div
             className="flex-1 flex flex-col justify-between p-10 relative overflow-hidden"
             style={{ background: "linear-gradient(135deg, #1b3680 0%, #1565c0 100%)" }}
@@ -60,7 +60,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 className="text-6xl font-black text-white leading-none"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                UBM
+                FAETERJ
               </div>
             </div>
             <div className="relative z-10 mt-8">
@@ -69,7 +69,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 className="font-bold text-white text-lg"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                Centro Universitário de Barra Mansa
+                Faculdade de Educação Tecnológica do Estado do Rio de Janeiro
               </div>
               <div className="flex gap-2 mt-2">
                 {["#1b3680", "#f59e0b", "#2563eb"].map(c => (
@@ -94,12 +94,12 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 Formulário de Avaliação
               </h2>
               <p className="text-gray-500 text-sm max-w-xs leading-relaxed">
-                Preencha o formulário institucional e contribua com a melhoria contínua dos cursos do UBM.
+                Preencha o formulário institucional e contribua com a melhoria contínua dos cursos da FAETERJ.
               </p>
             </div>
 
             <a
-              href="https://www.ubm.br"
+              href="https://www.faetec.rj.gov.br"
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-3 px-8 py-4 rounded-xl font-semibold text-white text-sm shadow-lg hover:opacity-90 active:scale-[0.98] transition-all"
@@ -111,7 +111,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
               </svg>
-              Acessar Formulário UBM / MEC
+              Acessar Formulário FAETERJ / MEC
             </a>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
                 </svg>
               ),
               label: "Fórum",
-              desc: "Discussões entre egressos UBM",
+              desc: "Discussões entre egressos FAETERJ",
               color: "#4a9e3a",
               bg: "#f0faf0",
               border: "#c6e8be",
@@ -188,14 +188,14 @@ export default function HomePage({ onNavigate }: { onNavigate: (p: Page) => void
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-5">
             <h3 className="font-bold text-gray-800 text-lg" style={{ fontFamily: "Outfit, sans-serif" }}>
-              Avisos Recentes · UBM
+              Avisos Recentes · FAETERJ
             </h3>
           </div>
           <div className="space-y-3">
             {[
-              { date: "Atual", title: "Atualize seu perfil acadêmico e profissional no Portal de Egressos UBM", tag: "Institucional", tagColor: "#1b3680", tagBg: "#eff6ff" },
-              { date: "Carreira", title: "Confira e divulgue vagas de estágio e emprego na região Sul Fluminense", tag: "Estágios", tagColor: "#2563eb", tagBg: "#eff6ff" },
-              { date: "Comunidade", title: "Participe do Fórum de Egressos do Centro Universitário de Barra Mansa", tag: "Fórum", tagColor: "#4a9e3a", tagBg: "#f0faf0" },
+              { date: "Atual", title: "Atualize seu perfil acadêmico e profissional no Portal de Egressos FAETERJ", tag: "Institucional", tagColor: "#1b3680", tagBg: "#eff6ff" },
+              { date: "Carreira", title: "Confira e divulgue vagas de estágio e emprego na região", tag: "Estágios", tagColor: "#2563eb", tagBg: "#eff6ff" },
+              { date: "Comunidade", title: "Participe do Fórum de Egressos da Faculdade de Educação Tecnológica do Estado do Rio de Janeiro", tag: "Fórum", tagColor: "#4a9e3a", tagBg: "#f0faf0" },
             ].map(n => (
               <div key={n.title} className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors">
                 <div className="text-xs font-mono text-gray-400 w-16 flex-shrink-0">{n.date}</div>

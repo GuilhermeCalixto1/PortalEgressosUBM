@@ -108,10 +108,10 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-              Estágios e Vagas · UBM
+              Estágios e Vagas · FAETERJ
             </h1>
             <p className="text-gray-500 text-sm mt-1">
-              {filtered.length} oportunidade(s) disponível(is) na rede de egressos do UBM
+              {filtered.length} oportunidade(s) disponível(is) na rede de egressos da FAETERJ
             </p>
           </div>
 
@@ -198,7 +198,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
                       <p className="text-xs font-medium text-[#2563eb] mb-3">{vaga.empresa}</p>
 
                       <div className="text-xs text-gray-500 mb-3">
-                        📍 {vaga.local_ou_modelo || "Presencial · Barra Mansa"}
+                        📍 {vaga.local_ou_modelo || "Presencial · Rio de Janeiro"}
                       </div>
 
                       <p className="text-xs text-gray-600 leading-relaxed mb-3">{vaga.descricao}</p>
@@ -239,7 +239,7 @@ export default function EstagiosPage({ onNavigate }: { onNavigate: (p: Page) => 
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
-              <h2 className="text-lg font-bold text-[#1b3680]">Divulgar Nova Vaga · UBM</h2>
+              <h2 className="text-lg font-bold text-[#1b3680]">Divulgar Nova Vaga · FAETERJ</h2>
               <button
                 onClick={() => setModalAberto(false)}
                 className="text-gray-400 hover:text-gray-700 font-bold"

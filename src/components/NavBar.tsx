@@ -97,21 +97,26 @@ export default function NavBar({ active, onNavigate }: NavBarProps) {
 
 export function FaeterjLogo() {
   return (
-    <div className="flex items-center gap-2.5">
-      <svg width="42" height="42" viewBox="0 0 80 80" fill="none">
-        <circle cx="40" cy="40" r="38" stroke="#1b3680" strokeWidth="3" fill="white" />
-        <path d="M24 24 V44 C24 54 31 60 40 60 C49 60 56 54 56 44 V24" fill="none" stroke="#1b3680" strokeWidth="5" strokeLinecap="round" />
-        <path d="M20 20 L40 12 L60 20 L40 28 Z" fill="#f59e0b" />
-      </svg>
-      <div className="text-left">
-        <div className="text-lg leading-none tracking-tight" style={{ fontFamily: "Outfit, sans-serif", fontWeight: 800 }}>
-          <span style={{ color: "#1b3680" }}>FAETERJ</span>{" "}
-          <span style={{ color: "#f59e0b", fontSize: "0.75rem" }}>EGRESSOS</span>
+    <div className="flex items-center gap-3">
+      <img
+        src="/logo.avif"
+        alt="Logo FAETERJ Barra Mansa"
+        className="h-11 w-auto object-contain"
+      />
+      <div className="hidden sm:block h-7 w-px bg-gray-200" />
+      <div className="hidden sm:block text-left">
+        <div
+          className="text-xs font-extrabold uppercase tracking-wider leading-none"
+          style={{ fontFamily: "Outfit, sans-serif", color: "#f59e0b" }}
+        >
+          Portal de Egressos
         </div>
-        <div className="text-[10px] text-gray-500 leading-none mt-1 tracking-wide">
-          Faculdade de Educação Tecnológica do Estado do Rio de Janeiro
+        <div className="text-[10px] text-gray-500 leading-none mt-1">
+          Faculdade de Educação Tecnológica do Estado do RJ
         </div>
       </div>
     </div>
   );
 }
+
+export const UbmLogo = FaeterjLogo;

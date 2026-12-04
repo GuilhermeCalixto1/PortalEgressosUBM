@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UbmLogo } from "../components/NavBar";
+import { FaeterjLogo } from "../components/NavBar";
 import { useAuth } from "../contexts/AuthContext";
 
 interface LoginPageProps {
@@ -60,7 +60,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
 
         <div className="relative z-10 flex flex-col h-full p-10 lg:p-14">
           <div className="mb-10">
-            <UbmLogo />
+            <FaeterjLogo />
           </div>
 
           <div className="flex-1 flex flex-col justify-center max-w-sm">
@@ -79,7 +79,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
               </h1>
               <p className="text-gray-500 mt-1 text-sm">
                 {mode === "register"
-                  ? "Crie sua conta no Portal de Egressos UBM"
+                  ? "Crie sua conta no Portal de Egressos FAETERJ"
                   : "Acesse sua conta institucional"}
               </p>
             </div>
@@ -140,7 +140,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-                        Curso UBM
+                        Curso FAETERJ
                       </label>
                       <input
                         type="text"
@@ -224,7 +224,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             </form>
 
             <p className="text-center text-xs text-gray-400 mt-6">
-              Portal de Egressos · UBM © 2026
+              Portal de Egressos · FAETERJ © 2026
             </p>
           </div>
         </div>
@@ -256,7 +256,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
               className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-6 tracking-wider uppercase"
               style={{ background: "rgba(245,158,11,0.2)", color: "#fcd34d", border: "1px solid rgba(245,158,11,0.35)" }}
             >
-              Portal de Egressos UBM
+              Portal de Egressos FAETERJ
             </div>
             <h2
               className="text-6xl font-bold text-white leading-none mb-6"
@@ -265,16 +265,16 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
               Bem-<br />vindo!
             </h2>
             <p className="text-blue-100 text-lg leading-relaxed mb-8 max-w-md">
-              Este espaço foi criado para conectar ex-alunos, alunos e professores do Centro Universitário de Barra Mansa.
+              Este espaço foi criado para conectar ex-alunos, alunos e professores da Faculdade de Educação Tecnológica do Estado do Rio de Janeiro.
             </p>
             <p className="text-blue-200 text-sm leading-relaxed max-w-md">
-              Compartilhe experiências, explore oportunidades de estágio e emprego e acompanhe cursos de atualização continuada no UBM.
+              Compartilhe experiências, explore oportunidades de estágio e emprego e acompanhe cursos de atualização continuada na FAETERJ.
             </p>
 
             <div className="flex gap-3 mt-10">
               {[
-                { n: "UBM", l: "Barra Mansa" },
-                { n: "60+", l: "Anos de Ensino" },
+                { n: "FAETERJ", l: "Rio de Janeiro" },
+                { n: "FAETEC", l: "Rede Estadual" },
                 { n: "100%", l: "Conectado" },
               ].map(stat => (
                 <div
@@ -292,7 +292,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
           </div>
 
           <p className="text-blue-300/70 text-xs">
-            UBM · Centro Universitário de Barra Mansa — RJ
+            FAETERJ · Faculdade de Educação Tecnológica do Estado do Rio de Janeiro — RJ
           </p>
         </div>
       </div>

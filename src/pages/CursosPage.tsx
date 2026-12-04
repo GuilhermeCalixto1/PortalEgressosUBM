@@ -89,7 +89,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
 
       setCursos(prev => [data.curso, ...prev]);
       setNovoCurso({ titulo: "", modalidade: "Presencial", carga_horaria: "", descricao: "" });
-      setFeedback({ tipo: "ok", msg: "Curso publicado no Portal UBM!" });
+      setFeedback({ tipo: "ok", msg: "Curso publicado no Portal FAETERJ!" });
     } catch (err: any) {
       setFeedback({ tipo: "erro", msg: err.message });
     } finally {
@@ -118,10 +118,10 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  Cursos e Capacitações · UBM
+                  Cursos e Capacitações · FAETERJ
                 </h1>
                 <p className="text-gray-500 text-sm mt-1">
-                  Cursos e recursos compartilhados para a comunidade acadêmica do UBM
+                  Cursos e recursos compartilhados para a comunidade acadêmica da FAETERJ
                 </p>
               </div>
             </div>
@@ -230,7 +230,7 @@ export default function CursosPage({ onNavigate }: { onNavigate: (p: Page) => vo
                 className="px-6 py-4"
                 style={{ background: "linear-gradient(135deg, #1b3680 0%, #2150a8 100%)" }}
               >
-                <h3 className="text-white font-semibold text-sm">Cadastrar Curso UBM</h3>
+                <h3 className="text-white font-semibold text-sm">Cadastrar Curso FAETERJ</h3>
                 <p className="text-blue-200 text-xs mt-1">
                   Disponibilize capacitações para egressos e alunos
                 </p>
